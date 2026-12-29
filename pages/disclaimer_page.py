@@ -9,6 +9,8 @@ class DisclaimerPage(BasePage):
     def __init__(self):
         super().__init__()
 
+        lbl_disclaimer = self.create_label(process_static_text("disclaimer.txt", True), True, "center", None)
+        btn_continue = self.create_button("Continue", self.signal_continued.emit, True)
 
-        lbl_disclaimer =  self.create_label(process_static_text("disclaimer.txt", True), True, "center", None, None)
-        btn_continue = self.create_button("Continue", self.signal_continued.emit, True, None)
+        self.place(lbl_disclaimer, row=1, column=1, alignment=None, row_span=4, column_span=5)
+        self.place(btn_continue, row=5, column=5, alignment="bottom-right")

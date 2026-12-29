@@ -14,7 +14,20 @@ class MainWindow(QtWidgets.QStackedWidget):
         self.addWidget(self.disclaimer_page)
         self.addWidget(self.home_page)
 
+        self.selected_method: str | None = None
+
         self.disclaimer_page.signal_continued.connect(self.show_home_page)
+        self.home_page.signal_method_selected.connect(self.on_method_selected)
+
+    def on_method_selected(self, method: str) -> None:
+        self.selected_method = method
+        print(f"Data retrieval method selected: {method}")
+
+        # TODO: switch to the page for the chosen method once those pages exist
+        if method == "HTML Replay":
+            pass
+        elif method == "Live Game":
+            pass
 
     def show_home_page(self):
         self.setCurrentWidget(self.home_page)
