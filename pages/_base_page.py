@@ -8,6 +8,7 @@
 #
 # Layout
 # The page is a grid of ROW_COUNT rows by COLUMN_COUNT columns, all equal size.
+# Each page can set its own ROW_COUNT and COLUMN_COUNT as class attributes (default 5 by 5).
 # create_* builds a widget, then place() puts it in a cell,
 # or place_group() puts several widgets side by side in one cell.
 # Rows and columns are counted from 0, the same as Qt's grid.
@@ -44,7 +45,11 @@ class BasePage(QtWidgets.QWidget):
         for column_index in range(self.COLUMN_COUNT):
             self.layout_main.setColumnStretch(column_index, 1)
 
-    def add_back_button(self, row: int = 4, column: int = 0, alignment: str = "bottom-left") -> QtWidgets.QPushButton:
+    # row=None puts the button in the last row, whatever size this page's grid is
+    def add_back_button(self, row: int | None = None, column: int = 0, alignment: str = "bottom-left") -> QtWidgets.QPushButton:
+        if row is None:
+            row = self.ROW_COUNT - 1
+
         button = self.create_button("Back", self.signal_back.emit)
         self.place(button, row, column, alignment)
         return button

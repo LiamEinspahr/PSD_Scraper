@@ -10,6 +10,9 @@ from static_text.static_text_handler import process_static_text
 
 
 class LiveGamePage(BasePage):
+    ROW_COUNT = 12
+    COLUMN_COUNT = 12
+
     def __init__(self):
         super().__init__()
 
@@ -36,9 +39,9 @@ class LiveGamePage(BasePage):
         web_page.setUrl(QUrl("https://pokemonshowdown.com/"))
 
         # Layout
-        self.place(view, row=0, column=0, alignment=None, row_span=3, column_span=4)
-        self.place(data_collection_logs, row=0, column=4, alignment=None, row_span=3, column_span=1)
-        self.place(console_logs, row=3, column=0, alignment=None, row_span=1, column_span=5)
+        self.place(view, row=0, column=0, alignment=None, row_span=8, column_span=10)
+        self.place(data_collection_logs, row=0, column=10, alignment=None, row_span=8, column_span=2)
+        self.place(console_logs, row=8, column=0, alignment=None, row_span=3, column_span=12)
 
 
     
