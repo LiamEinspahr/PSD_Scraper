@@ -31,6 +31,7 @@ ALIGNMENTS = {
 class BasePage(QtWidgets.QWidget):
     ROW_COUNT = 5
     COLUMN_COUNT = 5
+    signal_back = QtCore.Signal()
 
     def __init__(self):
         super().__init__()
@@ -42,6 +43,11 @@ class BasePage(QtWidgets.QWidget):
 
         for column_index in range(self.COLUMN_COUNT):
             self.layout_main.setColumnStretch(column_index, 1)
+
+    def add_back_button(self, row: int = 5, column: int = 1, alignment: str = "bottom-left") -> QtWidgets.QPushButton:
+        button = self.create_button("Back", self.signal_back.emit)
+        self.place(button, row, column, alignment)
+        return button
 
 
     def create_button(self, text: str, on_click=None, enabled: bool = True) -> QtWidgets.QPushButton:

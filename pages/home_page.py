@@ -4,7 +4,7 @@ from pages._base_page import BasePage
 from static_text.static_text_handler import process_static_text
 
 class HomePage(BasePage):
-    signal_method_selected = QtCore.Signal(str)
+    signal_data_retrieval_method_selected = QtCore.Signal(str)
 
     def __init__(self):
         super().__init__()
@@ -20,4 +20,4 @@ class HomePage(BasePage):
         self.place(btn_continue, row=5, column=5, alignment="bottom-right")
 
     def on_continue_clicked(self) -> None:
-        self.signal_method_selected.emit(self.combobox_data_retrieval_method.currentText())
+        self.signal_data_retrieval_method_selected.emit(self.combobox_data_retrieval_method.currentText())
