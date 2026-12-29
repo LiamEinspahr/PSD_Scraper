@@ -14,5 +14,5 @@ class DisclaimerPage(BasePage):
         lbl_disclaimer = self.create_label(process_static_text("disclaimer.txt", True), True, "center", None)
         btn_continue = self.create_button("Continue", self.signal_disclaimer_tos_accepted, True)
 
-        self.place(lbl_disclaimer, row=1, column=1, alignment=None, row_span=4, column_span=5)
-        self.place(btn_continue, row=5, column=5, alignment="bottom-right")
+        self.place(lbl_disclaimer, row=0, column=0, alignment=None, row_span=4, column_span=5)
+        self.place(btn_continue, row=4, column=4, alignment="bottom-right")

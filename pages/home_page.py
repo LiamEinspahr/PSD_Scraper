@@ -18,8 +18,8 @@ class HomePage(BasePage):
         )
         btn_continue = self.create_button("Continue", self.on_continue_clicked, True)
 
-        self.place_group([lbl_page_name, self.combobox_data_retrieval_method], row=3, column=1, alignment="center", column_span=5)
-        self.place(btn_continue, row=5, column=5, alignment="bottom-right")
+        self.place_group([lbl_page_name, self.combobox_data_retrieval_method], row=2, column=0, alignment="center", column_span=5)
+        self.place(btn_continue, row=4, column=4, alignment="bottom-right")
 
     def on_continue_clicked(self) -> None:
         self.signal_data_retrieval_method_selected.emit(self.combobox_data_retrieval_method.currentText())

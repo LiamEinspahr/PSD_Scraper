@@ -10,7 +10,7 @@
 # The page is a grid of ROW_COUNT rows by COLUMN_COUNT columns, all equal size.
 # create_* builds a widget, then place() puts it in a cell,
 # or place_group() puts several widgets side by side in one cell.
-# Rows and columns are counted from 1.
+# Rows and columns are counted from 0, the same as Qt's grid.
 
 from PySide6 import QtWidgets, QtCore
 from PySide6.QtWidgets import QLabel
@@ -44,7 +44,7 @@ class BasePage(QtWidgets.QWidget):
         for column_index in range(self.COLUMN_COUNT):
             self.layout_main.setColumnStretch(column_index, 1)
 
-    def add_back_button(self, row: int = 5, column: int = 1, alignment: str = "bottom-left") -> QtWidgets.QPushButton:
+    def add_back_button(self, row: int = 4, column: int = 0, alignment: str = "bottom-left") -> QtWidgets.QPushButton:
         button = self.create_button("Back", self.signal_back.emit)
         self.place(button, row, column, alignment)
         return button
@@ -114,11 +114,11 @@ class BasePage(QtWidgets.QWidget):
         last_row = row + row_span - 1
         last_column = column + column_span - 1
 
-        if row < 1 or last_row > self.ROW_COUNT:
-            raise ValueError(f"Rows {row} to {last_row} do not fit in a grid of {self.ROW_COUNT} rows")
+        if row < 0 or last_row > self.ROW_COUNT - 1:
+            raise ValueError(f"Rows {row} to {last_row} do not fit in a grid of rows 0 to {self.ROW_COUNT - 1}")
 
-        if column < 1 or last_column > self.COLUMN_COUNT:
-            raise ValueError(f"Columns {column} to {last_column} do not fit in a grid of {self.COLUMN_COUNT} columns")
+        if column < 0 or last_column > self.COLUMN_COUNT - 1:
+            raise ValueError(f"Columns {column} to {last_column} do not fit in a grid of columns 0 to {self.COLUMN_COUNT - 1}")
 
     def helper_get_alignment(self, alignment: str) -> QtCore.Qt.AlignmentFlag:
         if alignment not in ALIGNMENTS:
@@ -149,9 +149,9 @@ class BasePage(QtWidgets.QWidget):
         self.helper_check_cell(row, column, row_span, column_span)
 
         if alignment is None:
-            self.layout_main.addWidget(widget, row - 1, column - 1, row_span, column_span)
+            self.layout_main.addWidget(widget, row, column, row_span, column_span)
         else:
-            self.layout_main.addWidget(widget, row - 1, column - 1, row_span, column_span, self.helper_get_alignment(alignment))
+            self.layout_main.addWidget(widget, row, column, row_span, column_span, self.helper_get_alignment(alignment))
 
     def place_group(self, widgets: list[QtWidgets.QWidget], row: int, column: int, alignment: str | None = "center", row_span: int = 1, column_span: int = 1) -> QtWidgets.QHBoxLayout:
         self.helper_check_cell(row, column, row_span, column_span)
@@ -162,9 +162,9 @@ class BasePage(QtWidgets.QWidget):
             group.addWidget(widget)
 
         if alignment is None:
-            self.layout_main.addLayout(group, row - 1, column - 1, row_span, column_span)
+            self.layout_main.addLayout(group, row, column, row_span, column_span)
         else:
-            self.layout_main.addLayout(group, row - 1, column - 1, row_span, column_span, self.helper_get_alignment(alignment))
+            self.layout_main.addLayout(group, row, column, row_span, column_span, self.helper_get_alignment(alignment))
 
         return group
 

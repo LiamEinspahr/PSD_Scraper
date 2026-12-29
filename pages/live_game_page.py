@@ -36,9 +36,9 @@ class LiveGamePage(BasePage):
         web_page.setUrl(QUrl("https://pokemonshowdown.com/"))
 
         # Layout
-        self.place(view, row=1, column=1, alignment=None, row_span=3, column_span=4)
-        self.place(data_collection_logs, row=1, column=5, alignment=None, row_span=3, column_span=1)
-        self.place(console_logs, row=4, column=1, alignment=None, row_span=1, column_span=5)
+        self.place(view, row=0, column=0, alignment=None, row_span=3, column_span=4)
+        self.place(data_collection_logs, row=0, column=4, alignment=None, row_span=3, column_span=1)
+        self.place(console_logs, row=3, column=0, alignment=None, row_span=1, column_span=5)
 
 
     
