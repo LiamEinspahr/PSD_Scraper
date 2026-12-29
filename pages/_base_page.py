@@ -111,6 +111,9 @@ class BasePage(QtWidgets.QWidget):
         return browser
 
     def helper_check_cell(self, row: int, column: int, row_span: int, column_span: int) -> None:
+        if row_span < 1 or column_span < 1:
+            raise ValueError(f"Spans must be at least 1, got row_span={row_span} and column_span={column_span}")
+
         last_row = row + row_span - 1
         last_column = column + column_span - 1
 
