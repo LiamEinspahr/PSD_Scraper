@@ -29,10 +29,12 @@ def format_static_text(file_content: list[str]) -> str:
 
     for index, content in enumerate(file_content):
 
+        line = content.rstrip("\n")
+
         if index != len(file_content)-1:
-            build_formatted_string += content
+            build_formatted_string += line + "\n"
         else:
-            build_formatted_string += content + "\n"
+            build_formatted_string += line
 
     returnContent = build_formatted_string
     return(returnContent)
