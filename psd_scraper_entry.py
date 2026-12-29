@@ -1,4 +1,10 @@
+import os
 import sys
+# Chromium internals: 3 = only FATAL messages get printed
+os.environ["QTWEBENGINE_CHROMIUM_FLAGS"] = "--log-level=3"
+# Qt categories: drop JS console messages and WebEngine context chatter
+os.environ["QT_LOGGING_RULES"] = "js.*=false"
+
 from PySide6 import QtWidgets
 
 from pages.disclaimer_page import DisclaimerPage
@@ -21,6 +27,11 @@ class MainWindow(QtWidgets.QStackedWidget):
         self.addWidget(self.home_page)
         self.addWidget(self.live_game_page)
         self.addWidget(self.html_replay_page)
+
+        # Window Title Handlers
+        self.currentChanged.connect(self.update_window_title)
+        self.update_window_title()
+
 
         # Globals
         self.data_retrieval_method: str | None = None
@@ -61,6 +72,13 @@ class MainWindow(QtWidgets.QStackedWidget):
 
     def show_html_replay_page(self):
         self.navigate_to(self.html_replay_page)
+
+    def update_window_title(self) -> None:
+        page = self.currentWidget()
+        if page is not None and page.windowTitle() != "":
+            self.setWindowTitle(f"PSD Scraper - {page.windowTitle()}")
+        else:
+            self.setWindowTitle("PSD Scraper")
 
     # goes forward: remembers the page being left, then switches
     def navigate_to(self, page: QtWidgets.QWidget) -> None:

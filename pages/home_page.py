@@ -9,6 +9,8 @@ class HomePage(BasePage):
     def __init__(self):
         super().__init__()
 
+        self.set_window_title("Home")
+
         lbl_page_name = self.create_label("Data Retrieval Method")
         self.combobox_data_retrieval_method = self.create_combo_box(
             [process_static_text("html_replay.txt", True), process_static_text("live_game.txt", True)],

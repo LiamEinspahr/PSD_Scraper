@@ -8,6 +8,8 @@ class HTMLReplayPage(BasePage):
     def __init__(self):
         super().__init__()
 
+        self.set_window_title("HTML Replay Data Retrieval")
+
         self.add_back_button()
 
         return

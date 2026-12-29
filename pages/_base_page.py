@@ -167,3 +167,6 @@ class BasePage(QtWidgets.QWidget):
             self.layout_main.addLayout(group, row - 1, column - 1, row_span, column_span, self.helper_get_alignment(alignment))
 
         return group
+
+    def set_window_title(self, title: str) -> None:
+        self.setWindowTitle(title)

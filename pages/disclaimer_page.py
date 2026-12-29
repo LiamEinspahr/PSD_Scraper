@@ -9,6 +9,8 @@ class DisclaimerPage(BasePage):
     def __init__(self):
         super().__init__()
 
+        self.set_window_title("Disclaimer")
+
         lbl_disclaimer = self.create_label(process_static_text("disclaimer.txt", True), True, "center", None)
         btn_continue = self.create_button("Continue", self.signal_disclaimer_tos_accepted, True)
 
