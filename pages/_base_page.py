@@ -5,13 +5,7 @@
 # Label
 # Line Edit
 # Text Browser
-#
-# Layout
-# The page is a grid of ROW_COUNT rows by COLUMN_COUNT columns, all equal size.
-# Each page can set its own ROW_COUNT and COLUMN_COUNT as class attributes (default 5 by 5).
-# create_* builds a widget, then place() puts it in a cell,
-# or place_group() puts several widgets side by side in one cell.
-# Rows and columns are counted from 0, the same as Qt's grid.
+
 
 from PySide6 import QtWidgets, QtCore
 from PySide6.QtWidgets import QLabel
@@ -65,45 +59,47 @@ class BasePage(QtWidgets.QWidget):
 
         return button
 
-    def create_checkbox(self, text: str, checked: bool = False, on_toggle=None) -> QtWidgets.QCheckBox:
+    def create_checkbox(self, text: str, checked: bool = False, on_toggle=None, enabled: bool = True) -> QtWidgets.QCheckBox:
         checkbox = QtWidgets.QCheckBox(text)
 
-        self.helper_stylize_checkbox(checkbox, checked)
+        self.helper_stylize_checkbox(checkbox, checked, enabled)
 
         if on_toggle is not None:
             checkbox.toggled.connect(on_toggle)
 
         return checkbox
 
-    def create_combo_box(self, options: list[str], on_change=None) -> QtWidgets.QComboBox:
+    def create_combo_box(self, options: list[str], on_change=None, selected: int | str = -1, enabled: bool = True) -> QtWidgets.QComboBox:
         combo = QtWidgets.QComboBox()
 
         for option in options:
             combo.addItem(option)
+
+        self.helper_stylize_combo_box(combo, selected, enabled)
 
         if on_change is not None:
             combo.currentTextChanged.connect(on_change)
 
         return combo
 
-    def create_label(self, content: str, wrap: bool = False, alignment: str = "center", color: str | None = None) -> QLabel:
+    def create_label(self, content: str, wrap: bool = False, alignment: str = "center", color: str | None = None, enabled: bool = True) -> QLabel:
         label = QtWidgets.QLabel(content)
 
-        self.helper_stylize_label(label, wrap, alignment, color)
+        self.helper_stylize_label(label, wrap, alignment, color, enabled)
 
         return(label)
 
-    def create_line_edit(self, placeholder: str = "", on_submit=None) -> QtWidgets.QLineEdit:
+    def create_line_edit(self, placeholder: str = "", on_submit=None, enabled: bool = True) -> QtWidgets.QLineEdit:
         line_edit = QtWidgets.QLineEdit()
 
-        self.helper_stylize_line_edit(line_edit, placeholder)
+        self.helper_stylize_line_edit(line_edit, placeholder, enabled)
 
         if on_submit is not None:
             line_edit.returnPressed.connect(on_submit)
 
         return line_edit
 
-    def create_text_browser(self, content: str, is_html: bool = False, open_external_links: bool = True) -> QtWidgets.QTextBrowser:
+    def create_text_browser(self, content: str, is_html: bool = False, open_external_links: bool = True, enabled: bool = True) -> QtWidgets.QTextBrowser:
         browser = QtWidgets.QTextBrowser()
 
         if is_html:
@@ -111,7 +107,7 @@ class BasePage(QtWidgets.QWidget):
         else:
             browser.setPlainText(content)
 
-        self.helper_stylize_text_browser(browser, open_external_links)
+        self.helper_stylize_text_browser(browser, open_external_links, enabled)
 
         return browser
 
@@ -137,20 +133,40 @@ class BasePage(QtWidgets.QWidget):
     def helper_stylize_button(self, button: QtWidgets.QPushButton, enabled: bool) -> None:
         button.setEnabled(enabled)
 
-    def helper_stylize_checkbox(self, checkbox: QtWidgets.QCheckBox, checked: bool) -> None:
+    def helper_stylize_checkbox(self, checkbox: QtWidgets.QCheckBox, checked: bool, enabled: bool) -> None:
         checkbox.setChecked(checked)
+        checkbox.setEnabled(enabled)
 
-    def helper_stylize_label(self, label: QLabel, wrap: bool, alignment: str, color: str | None) -> None:
+    def helper_stylize_combo_box(self, combo_box: QtWidgets.QComboBox, selected: int | str, enabled: bool) -> None:
+        if isinstance(selected, int):
+            if selected < -1 or selected > combo_box.count() - 1:
+                raise ValueError(f"Index {selected} is out of range. Valid indexes: -1 (no selection) to {combo_box.count() - 1}")
+
+            combo_box.setCurrentIndex(selected)
+        elif isinstance(selected, str):
+            index = combo_box.findText(selected)
+
+            if index == -1:
+                raise ValueError(f"'{selected}' is not an option in this combo box")
+
+            combo_box.setCurrentIndex(index)
+
+        combo_box.setEnabled(enabled)
+
+    def helper_stylize_label(self, label: QLabel, wrap: bool, alignment: str, color: str | None, enabled: bool) -> None:
         if color is not None:
             label.setStyleSheet(f"color: {color}")
         label.setAlignment(self.helper_get_alignment(alignment))
         label.setWordWrap(wrap)
+        label.setEnabled(enabled)
 
-    def helper_stylize_line_edit(self, line_edit: QtWidgets.QLineEdit, placeholder: str) -> None:
+    def helper_stylize_line_edit(self, line_edit: QtWidgets.QLineEdit, placeholder: str, enabled: bool) -> None:
         line_edit.setPlaceholderText(placeholder)
+        line_edit.setEnabled(enabled)
 
-    def helper_stylize_text_browser(self, browser: QtWidgets.QTextBrowser, open_external_links: bool) -> None:
+    def helper_stylize_text_browser(self, browser: QtWidgets.QTextBrowser, open_external_links: bool, enabled: bool) -> None:
         browser.setOpenExternalLinks(open_external_links)
+        browser.setEnabled(enabled)
 
     # alignment=None makes the widget fill its whole cell (useful for text browsers and long labels)
     def place(self, widget: QtWidgets.QWidget, row: int, column: int, alignment: str | None = "center", row_span: int = 1, column_span: int = 1) -> None:

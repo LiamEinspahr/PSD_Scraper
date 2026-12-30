@@ -16,7 +16,9 @@ class HomePage(BasePage):
         lbl_page_name = self.create_label("Data Retrieval Method")
         self.combobox_data_retrieval_method = self.create_combo_box(
             [process_static_text("html_replay.txt", True), process_static_text("live_game.txt", True)],
-            None
+            on_change=None,
+            selected=0,
+            enabled=True
         )
         btn_continue = self.create_button("Continue", self.on_continue_clicked, True)
 
