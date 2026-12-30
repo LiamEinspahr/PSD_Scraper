@@ -5,12 +5,7 @@
 # Label
 # Line Edit
 # Text Browser
-#
-# Layout
-# The page is a grid of ROW_COUNT rows by COLUMN_COUNT columns, all equal size.
-# create_* builds a widget, then place() puts it in a cell,
-# or place_group() puts several widgets side by side in one cell.
-# Rows and columns are counted from 1.
+
 
 from PySide6 import QtWidgets, QtCore
 from PySide6.QtWidgets import QLabel
@@ -44,7 +39,11 @@ class BasePage(QtWidgets.QWidget):
         for column_index in range(self.COLUMN_COUNT):
             self.layout_main.setColumnStretch(column_index, 1)
 
-    def add_back_button(self, row: int = 5, column: int = 1, alignment: str = "bottom-left") -> QtWidgets.QPushButton:
+    # row=None puts the button in the last row, whatever size this page's grid is
+    def add_back_button(self, row: int | None = None, column: int = 0, alignment: str = "bottom-left") -> QtWidgets.QPushButton:
+        if row is None:
+            row = self.ROW_COUNT - 1
+
         button = self.create_button("Back", self.signal_back.emit)
         self.place(button, row, column, alignment)
         return button
@@ -60,45 +59,47 @@ class BasePage(QtWidgets.QWidget):
 
         return button
 
-    def create_checkbox(self, text: str, checked: bool = False, on_toggle=None) -> QtWidgets.QCheckBox:
+    def create_checkbox(self, text: str, checked: bool = False, on_toggle=None, enabled: bool = True) -> QtWidgets.QCheckBox:
         checkbox = QtWidgets.QCheckBox(text)
 
-        self.helper_stylize_checkbox(checkbox, checked)
+        self.helper_stylize_checkbox(checkbox, checked, enabled)
 
         if on_toggle is not None:
             checkbox.toggled.connect(on_toggle)
 
         return checkbox
 
-    def create_combo_box(self, options: list[str], on_change=None) -> QtWidgets.QComboBox:
+    def create_combo_box(self, options: list[str], on_change=None, selected: int | str = -1, enabled: bool = True) -> QtWidgets.QComboBox:
         combo = QtWidgets.QComboBox()
 
         for option in options:
             combo.addItem(option)
+
+        self.helper_stylize_combo_box(combo, selected, enabled)
 
         if on_change is not None:
             combo.currentTextChanged.connect(on_change)
 
         return combo
 
-    def create_label(self, content: str, wrap: bool = False, alignment: str = "center", color: str | None = None) -> QLabel:
+    def create_label(self, content: str, wrap: bool = False, alignment: str = "center", color: str | None = None, enabled: bool = True) -> QLabel:
         label = QtWidgets.QLabel(content)
 
-        self.helper_stylize_label(label, wrap, alignment, color)
+        self.helper_stylize_label(label, wrap, alignment, color, enabled)
 
         return(label)
 
-    def create_line_edit(self, placeholder: str = "", on_submit=None) -> QtWidgets.QLineEdit:
+    def create_line_edit(self, placeholder: str = "", on_submit=None, enabled: bool = True) -> QtWidgets.QLineEdit:
         line_edit = QtWidgets.QLineEdit()
 
-        self.helper_stylize_line_edit(line_edit, placeholder)
+        self.helper_stylize_line_edit(line_edit, placeholder, enabled)
 
         if on_submit is not None:
             line_edit.returnPressed.connect(on_submit)
 
         return line_edit
 
-    def create_text_browser(self, content: str, is_html: bool = False, open_external_links: bool = True) -> QtWidgets.QTextBrowser:
+    def create_text_browser(self, content: str, is_html: bool = False, open_external_links: bool = True, enabled: bool = True) -> QtWidgets.QTextBrowser:
         browser = QtWidgets.QTextBrowser()
 
         if is_html:
@@ -106,19 +107,22 @@ class BasePage(QtWidgets.QWidget):
         else:
             browser.setPlainText(content)
 
-        self.helper_stylize_text_browser(browser, open_external_links)
+        self.helper_stylize_text_browser(browser, open_external_links, enabled)
 
         return browser
 
     def helper_check_cell(self, row: int, column: int, row_span: int, column_span: int) -> None:
+        if row_span < 1 or column_span < 1:
+            raise ValueError(f"Spans must be at least 1, got row_span={row_span} and column_span={column_span}")
+
         last_row = row + row_span - 1
         last_column = column + column_span - 1
 
-        if row < 1 or last_row > self.ROW_COUNT:
-            raise ValueError(f"Rows {row} to {last_row} do not fit in a grid of {self.ROW_COUNT} rows")
+        if row < 0 or last_row > self.ROW_COUNT - 1:
+            raise ValueError(f"Rows {row} to {last_row} do not fit in a grid of rows 0 to {self.ROW_COUNT - 1}")
 
-        if column < 1 or last_column > self.COLUMN_COUNT:
-            raise ValueError(f"Columns {column} to {last_column} do not fit in a grid of {self.COLUMN_COUNT} columns")
+        if column < 0 or last_column > self.COLUMN_COUNT - 1:
+            raise ValueError(f"Columns {column} to {last_column} do not fit in a grid of columns 0 to {self.COLUMN_COUNT - 1}")
 
     def helper_get_alignment(self, alignment: str) -> QtCore.Qt.AlignmentFlag:
         if alignment not in ALIGNMENTS:
@@ -129,29 +133,49 @@ class BasePage(QtWidgets.QWidget):
     def helper_stylize_button(self, button: QtWidgets.QPushButton, enabled: bool) -> None:
         button.setEnabled(enabled)
 
-    def helper_stylize_checkbox(self, checkbox: QtWidgets.QCheckBox, checked: bool) -> None:
+    def helper_stylize_checkbox(self, checkbox: QtWidgets.QCheckBox, checked: bool, enabled: bool) -> None:
         checkbox.setChecked(checked)
+        checkbox.setEnabled(enabled)
 
-    def helper_stylize_label(self, label: QLabel, wrap: bool, alignment: str, color: str | None) -> None:
+    def helper_stylize_combo_box(self, combo_box: QtWidgets.QComboBox, selected: int | str, enabled: bool) -> None:
+        if isinstance(selected, int):
+            if selected < -1 or selected > combo_box.count() - 1:
+                raise ValueError(f"Index {selected} is out of range. Valid indexes: -1 (no selection) to {combo_box.count() - 1}")
+
+            combo_box.setCurrentIndex(selected)
+        elif isinstance(selected, str):
+            index = combo_box.findText(selected)
+
+            if index == -1:
+                raise ValueError(f"'{selected}' is not an option in this combo box")
+
+            combo_box.setCurrentIndex(index)
+
+        combo_box.setEnabled(enabled)
+
+    def helper_stylize_label(self, label: QLabel, wrap: bool, alignment: str, color: str | None, enabled: bool) -> None:
         if color is not None:
             label.setStyleSheet(f"color: {color}")
         label.setAlignment(self.helper_get_alignment(alignment))
         label.setWordWrap(wrap)
+        label.setEnabled(enabled)
 
-    def helper_stylize_line_edit(self, line_edit: QtWidgets.QLineEdit, placeholder: str) -> None:
+    def helper_stylize_line_edit(self, line_edit: QtWidgets.QLineEdit, placeholder: str, enabled: bool) -> None:
         line_edit.setPlaceholderText(placeholder)
+        line_edit.setEnabled(enabled)
 
-    def helper_stylize_text_browser(self, browser: QtWidgets.QTextBrowser, open_external_links: bool) -> None:
+    def helper_stylize_text_browser(self, browser: QtWidgets.QTextBrowser, open_external_links: bool, enabled: bool) -> None:
         browser.setOpenExternalLinks(open_external_links)
+        browser.setEnabled(enabled)
 
     # alignment=None makes the widget fill its whole cell (useful for text browsers and long labels)
     def place(self, widget: QtWidgets.QWidget, row: int, column: int, alignment: str | None = "center", row_span: int = 1, column_span: int = 1) -> None:
         self.helper_check_cell(row, column, row_span, column_span)
 
         if alignment is None:
-            self.layout_main.addWidget(widget, row - 1, column - 1, row_span, column_span)
+            self.layout_main.addWidget(widget, row, column, row_span, column_span)
         else:
-            self.layout_main.addWidget(widget, row - 1, column - 1, row_span, column_span, self.helper_get_alignment(alignment))
+            self.layout_main.addWidget(widget, row, column, row_span, column_span, self.helper_get_alignment(alignment))
 
     def place_group(self, widgets: list[QtWidgets.QWidget], row: int, column: int, alignment: str | None = "center", row_span: int = 1, column_span: int = 1) -> QtWidgets.QHBoxLayout:
         self.helper_check_cell(row, column, row_span, column_span)
@@ -162,9 +186,9 @@ class BasePage(QtWidgets.QWidget):
             group.addWidget(widget)
 
         if alignment is None:
-            self.layout_main.addLayout(group, row - 1, column - 1, row_span, column_span)
+            self.layout_main.addLayout(group, row, column, row_span, column_span)
         else:
-            self.layout_main.addLayout(group, row - 1, column - 1, row_span, column_span, self.helper_get_alignment(alignment))
+            self.layout_main.addLayout(group, row, column, row_span, column_span, self.helper_get_alignment(alignment))
 
         return group
 
